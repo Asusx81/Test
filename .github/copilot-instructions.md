@@ -1,88 +1,59 @@
 # Soc Ops — Workspace Instructions
 
-**Soc Ops** is a Social Bingo game for in-person mixers built with Python, FastAPI, Jinja2, and HTMX.
+## ✅ Development Checklist
 
-## Code Style
+Before committing:
+- [ ] `uv run ruff check .` — no lint violations
+- [ ] `uv run pytest` — all tests pass
+- [ ] Code has type hints (parameters & returns)
 
-- **Python**: snake_case functions/variables, type hints on all parameters and returns
-- **Target**: Python 3.13+
-- **Linting**: `uv run ruff check .` (E, F, I, N, W rules; line-length: 88)
-- **Templates**: Jinja2 with HTML5; custom CSS utility classes
-- **Imports**: Organized with ruff (stdlib, third-party, local)
+## Overview
 
-Code follows Microsoft Open Source practices — see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+**Soc Ops** is a Social Bingo game for in-person mixers (Python, FastAPI, Jinja2, HTMX).
+
+**Python**: 3.13+, snake_case, type hints · **Linting**: ruff (E, F, I, N, W; line-length: 88)
 
 ## Architecture
 
 ```
 app/
-├── main.py              # FastAPI routes + HTMX endpoints
-├── models.py            # Pydantic models (GameState, BingoSquare)
-├── game_logic.py        # Board generation, bingo detection, validation
-├── game_service.py      # GameSession class (state management via signed cookies)
-├── data.py              # Question bank + bingo card definitions
-├── templates/           # Jinja2 HTML
-│   ├── base.html        # Layout + macros
-│   ├── home.html        # Entry point
-│   └── components/      # Modular: bingo_board, bingo_modal, game_screen, start_screen
-└── static/css/app.css   # Custom utility classes (flex, grid, spacing, colors)
-
+├── main.py              # FastAPI + HTMX endpoints
+├── models.py            # Pydantic models
+├── game_logic.py        # Board generation, bingo detection
+├── game_service.py      # GameSession (state via signed cookies)
+├── data.py              # Question bank
+├── templates/           # Jinja2 HTML + components
+└── static/css/app.css   # Utility classes (flex, grid, spacing)
 tests/
-├── test_api.py          # API endpoints (TestClient + httpx assertions)
-└── test_game_logic.py   # Game logic unit tests (board, validation, detection)
+├── test_api.py          # API tests
+└── test_game_logic.py   # Game logic tests
 ```
 
-**State Management**: `GameSession` manages game state server-side; state persisted via signed cookies (itsdangerous). HTMX handles partial page updates.
+**State**: `GameSession` persists via signed cookies; HTMX does partial updates.
 
-## Build & Test
+## Commands
 
 ```bash
-# Development
-uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-
-# Testing
-uv run pytest              # Full test suite (25 tests)
-uv run pytest -v          # Verbose output
-
-# Linting
-uv run ruff check .       # Check for violations
-uv run ruff format .      # Auto-format code
-
-# Production  
-uv build                  # Build wheel
+uv run uvicorn app.main:app --reload --port 8000  # Dev server
+uv run pytest                                       # Tests
+uv run ruff check .                                 # Lint
+uv run ruff format .                               # Format
 ```
 
 ## Key Conventions
 
-### Testing
-- **Framework**: pytest (see `tests/test_*.py`)
-- **Coverage**: Game logic (unit tests), API endpoints (integration tests)
-- **Pattern**: Arrange-Act-Assert; use fixtures for session setup
-- **CI**: Tests must pass before merging
+**CSS**: Custom utilities in `app.css` (no framework) — `.p-4`, `.flex`, `.bg-accent`  
+**HTMX**: State updates via endpoints; **use `"$BROWSER" http://localhost:8000`** (no Simple Browser)  
+**Testing**: pytest with Arrange-Act-Assert; all flows covered (25 tests)  
+**Session**: Game state in cookies — never bypass `GameSession`
 
-### CSS & Styling
-- Custom utility classes in `app/static/css/app.css` — **no external CSS framework**
-- Pattern: `.p-4` (padding), `.mb-2` (margin-bottom), `.flex` (flexbox), `.grid` (grid)
-- Color scheme: `.bg-accent`, `.bg-marked`, `.text-gray-700`
-- Examples: [app/templates/base.html](app/templates/base.html), [app/static/css/app.css](app/static/css/app.css)
-- See [.github/instructions/css-utilities.instructions.md](.github/instructions/css-utilities.instructions.md) for utility classes
+## AI Gotchas
 
-### HTMX & Frontend
-- HTMX handles interactivity without page reloads (see `hx-` attributes in templates)
-- **Do NOT use VS Code Simple Browser** — HTMX requires a full browser; use `"$BROWSER" http://localhost:8000`
-- State updates via HTMX endpoints in `app/main.py`
-- See [.github/instructions/frontend-design.instructions.md](.github/instructions/frontend-design.instructions.md) for design patterns
+1. No Simple Browser — use full browser for HTMX
+2. All functions must have type hints (Pydantic validation)
+3. Bingo detection checks rows, columns, diagonals, corners
+4. Run tests after every change
 
-## AI Agent Gotchas
+## Docs
 
-1. **No Simple Browser**: Always start the dev server and confirm it's running; never try to preview with VS Code's Simple Browser
-2. **Session Cookies**: Game state uses signed cookies — never bypass `GameSession` for state mutations
-3. **Bingo Detection**: Logic in `game_logic.py` checks rows, columns, diagonals, AND corners; test thoroughly
-4. **Type Hints Required**: Pydantic models enforce validation; all function signatures must be annotated
-5. **Test-First**: Run `uv run pytest` after every change; the test suite is comprehensive (25 tests covering all flows)
-
-## Documentation
-
-- **Lab Guide**: [workshop/GUIDE.md](workshop/GUIDE.md) + [online docs](https://copilot-dev-days.github.io/agent-lab-python/) (setup, design, agents)
-- **Project README**: [README.md](README.md)
-- **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)
+[workshop/GUIDE.md](workshop/GUIDE.md) · [README.md](README.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
